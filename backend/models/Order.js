@@ -28,6 +28,18 @@ const orderSchema = new mongoose.Schema(
             enum: ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'],
             default: 'Pending',
         },
+        shippingAddress: {
+            type: String,
+            required: true,
+        },
+        phoneNumber: {
+            type: String,
+            required: true,
+        },
+        uniqueCode: {
+            type: String,
+            required: true,
+        },
     },
     {
         timestamps: true,

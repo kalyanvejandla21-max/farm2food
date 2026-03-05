@@ -5,7 +5,7 @@ const Order = require('../models/Order');
 // @access  Private/Consumer
 const createOrder = async (req, res, next) => {
     try {
-        const { products, totalPrice } = req.body;
+        const { products, totalPrice, shippingAddress, phoneNumber, uniqueCode } = req.body;
 
         if (products && products.length === 0) {
             res.status(400);
@@ -16,6 +16,9 @@ const createOrder = async (req, res, next) => {
             consumer: req.user._id,
             products,
             totalPrice,
+            shippingAddress,
+            phoneNumber,
+            uniqueCode
         });
 
         const createdOrder = await order.save();

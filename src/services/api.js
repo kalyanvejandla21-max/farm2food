@@ -6,6 +6,7 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 // Create axios instance
 const api = axios.create({
     baseURL: API_URL,
+    timeout: 1000, // Fail fast if server is down for better UX
     headers: {
         'Content-Type': 'application/json',
     },
@@ -39,15 +40,26 @@ export const authAPI = {
 };
 
 export const productAPI = {
-    getAll: (params) => api.get('/products', { params }), // params like ?category=Vegetables
+    getAll: (params) => api.get('/products', { params }),
     getById: (id) => api.get(`/products/${id}`),
-    create: (data) => api.post('/products', data), // Requires Farmer token
+    create: (data) => api.post('/products', data),
+    delete: (id) => api.delete(`/products/${id}`),
+    update: (id, data) => api.put(`/products/${id}`, data),
 };
 
 export const orderAPI = {
     create: (data) => api.post('/orders', data),
     getMyOrders: () => api.get('/orders/my-orders'),
     getFarmerOrders: () => api.get('/orders/farmer-orders'),
+    updateStatus: (id, status) => api.put(`/orders/status/${id}`, { status }),
+};
+
+export const cartAPI = {
+    get: () => api.get('/cart'),
+    addItem: (productId, quantity) => api.post('/cart/add', { productId, quantity }),
+    removeItem: (productId) => api.delete(`/cart/${productId}`),
+    updateQuantity: (productId, quantity) => api.put(`/cart/${productId}`, { quantity }),
+    clear: () => api.delete('/cart/clear'),
 };
 
 export const deliveryAPI = {

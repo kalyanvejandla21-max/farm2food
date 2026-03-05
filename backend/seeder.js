@@ -333,7 +333,7 @@ const importData = async () => {
         console.log('  Admin   → admin@test.com    / password123');
         process.exit();
     } catch (error) {
-        console.error(`Error: ${error}`);
+        console.error('Seeding Error:', error);
         process.exit(1);
     }
 };

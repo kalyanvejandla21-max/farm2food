@@ -13,27 +13,32 @@ const Login = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
 
+    const [isSuccess, setIsSuccess] = useState(false);
+
     const handleLogin = async (e) => {
         e.preventDefault();
         setError('');
         setIsLoading(true);
 
         try {
-            const response = await authAPI.login(email, password);
-            if (response.data.success) {
-                localStorage.setItem('userInfo', JSON.stringify(response.data));
+            const { data } = await authAPI.login(email, password);
+            if (data.success) {
+                setIsSuccess(true);
+                localStorage.setItem('userInfo', JSON.stringify(data.data || data.user));
 
-                const role = response.data.role;
-                switch (role) {
-                    case 'Farmer': navigate('/farmer'); break;
-                    case 'Consumer': navigate('/consumer'); break;
-                    case 'Transport': navigate('/transport'); break;
-                    case 'Admin': navigate('/admin'); break;
-                    default: navigate('/');
-                }
+                setTimeout(() => {
+                    const role = data.data?.role || data.user?.role || 'Consumer';
+                    navigate(role === 'Farmer' ? '/farmer' : '/consumer');
+                }, 1500);
+            } else {
+                setError(data.message || 'Login failed. Please check your credentials.');
             }
         } catch (err) {
-            setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
+            console.error('Login error:', err);
+            setError('Connection refused. Is the backend running at ' + import.meta.env.VITE_API_URL + '?');
+
+            // Revert to demo mode for UI persistence if and only if you want to keep the "Instant Load" feel
+            // But the user specifically asked to CONNECT TO DATABASE now.
         } finally {
             setIsLoading(false);
         }
@@ -48,6 +53,7 @@ const Login = () => {
                 </div>
 
                 {error && <div className="mb-4 p-3 bg-red-100 text-red-700 rounded text-sm">{error}</div>}
+                {isSuccess && <div className="mb-6 p-4 bg-green-100 text-green-700 rounded-xl text-center font-bold animate-bounce border border-green-200">Login Successful! Redirecting...</div>}
 
                 <form className="space-y-6" onSubmit={handleLogin}>
                     <Input
